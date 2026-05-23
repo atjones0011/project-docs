@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screentime Token System</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --token:       #F59E0B;
+      --token-light: #FEF3C7;
+      --token-dark:  #92400E;
+      --green:       #10B981;
+      --green-light: #D1FAE5;
+      --green-dark:  #065F46;
+      --navy:        #1E3A5F;
+      --navy-light:  #EFF6FF;
+      --red:         #EF4444;
+      --red-light:   #FEE2E2;
+      --bg:          #F7F7F4;
+      --card:        #FFFFFF;
+      --text:        #1F2937;
+      --muted:       #6B7280;
+      --border:      #E5E7EB;
+      --shadow:      0 1px 3px rgba(0,0,0,.10), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md:   0 4px 6px -1px rgba(0,0,0,.10), 0 2px 4px -1px rgba(0,0,0,.06);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    /* ── NAV ───────────────────────────────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--navy);
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    nav ul { display: flex; list-style: none; overflow-x: auto; padding: 0 1rem; }
+    nav a {
+      display: block; padding: .75rem .9rem;
+      color: rgba(255,255,255,.7); text-decoration: none;
+      font-size: .8rem; font-weight: 500; white-space: nowrap;
+      transition: color .15s;
+    }
+    nav a:hover { color: #fff; }
+    nav .back-link { border-right: 1px solid rgba(255,255,255,.15); margin-right: .25rem; }
+    nav .back-link a { color: rgba(255,255,255,.55); font-size: .75rem; }
+    nav .back-link a:hover { color: #fff; }
+
+    /* ── HERO ──────────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, #1E3A5F 0%, #2d5a8e 100%);
+      color: white; text-align: center;
+      padding: 3.5rem 1.5rem 3rem;
+    }
+    .hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: .5rem; }
+    .hero .sub { font-size: 1.05rem; opacity: .82; max-width: 560px; margin: 0 auto 1.25rem; }
+    .hero .tagline {
+      display: inline-block;
+      background: var(--token); color: var(--navy);
+      font-weight: 700; font-size: .95rem;
+      padding: .4rem 1.2rem; border-radius: 2rem;
+    }
+
+    /* ── LAYOUT ────────────────────────────────────────────────── */
+    .container { max-width: 880px; margin: 0 auto; padding: 0 1.25rem; }
+
+    section {
+      padding: 2.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    section:last-child { border-bottom: none; }
+
+    .pill {
+      display: inline-block;
+      background: var(--navy-light); color: var(--navy);
+      font-size: .68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .09em;
+      padding: .2rem .7rem; border-radius: 1rem;
+      margin-bottom: .45rem;
+    }
+
+    h2 { font-size: 1.4rem; font-weight: 700; color: var(--navy); margin-bottom: .35rem; }
+    h3 { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: .4rem; }
+    .intro { color: var(--muted); margin-bottom: 1.5rem; }
+
+    /* ── CARDS ─────────────────────────────────────────────────── */
+    .card {
+      background: var(--card); border-radius: .75rem;
+      padding: 1.25rem 1.4rem;
+      box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 1.5rem; }
+    }
+
+    /* ── BADGES ────────────────────────────────────────────────── */
+    .badge {
+      display: inline-block; padding: .2rem .6rem;
+      border-radius: .375rem; font-size: .72rem;
+      font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+    }
+    .badge-token  { background: var(--token-light); color: var(--token-dark); }
+    .badge-green  { background: var(--green-light); color: var(--green-dark); }
+    .badge-navy   { background: var(--navy-light);  color: var(--navy); }
+    .badge-red    { background: var(--red-light);   color: #B91C1C; }
+
+    /* ── TOKEN CHIP ────────────────────────────────────────────── */
+    .chip {
+      display: inline-flex; align-items: center; gap: .35rem;
+      background: var(--token-light); border: 2px solid var(--token);
+      border-radius: 2rem; padding: .2rem .7rem;
+      font-weight: 700; font-size: .85rem; color: var(--token-dark);
+    }
+    .chip-dot {
+      width: 1rem; height: 1rem;
+      background: var(--token); border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* ── BIG NUMBER ────────────────────────────────────────────── */
+    .big { font-size: 2.4rem; font-weight: 800; line-height: 1; }
+    .big-label { font-size: .78rem; color: var(--muted); margin-top: .2rem; }
+
+    /* ── RULE BLOCK ────────────────────────────────────────────── */
+    .rule {
+      background: var(--navy-light); border-left: 4px solid var(--navy);
+      border-radius: 0 .5rem .5rem 0;
+      padding: .8rem 1rem; margin: 1rem 0;
+    }
+    .rule p { color: var(--navy); font-weight: 500; font-size: .9375rem; }
+
+    .note {
+      background: var(--token-light); border: 2px solid var(--token);
+      border-radius: .6rem; padding: .8rem 1rem; margin: .75rem 0;
+    }
+    .note p { color: var(--token-dark); font-weight: 500; font-size: .9rem; }
+
+    /* ── STEP LIST ─────────────────────────────────────────────── */
+    .steps { list-style: none; display: flex; flex-direction: column; gap: .8rem; }
+    .steps li { display: flex; align-items: flex-start; gap: .875rem; }
+    .step-n {
+      width: 1.875rem; height: 1.875rem; min-width: 1.875rem;
+      background: var(--navy); color: #fff;
+      border-radius: 50%; display: flex;
+      align-items: center; justify-content: center;
+      font-weight: 700; font-size: .8rem;
+    }
+    .step-body { flex: 1; padding-top: .2rem; font-size: .9375rem; }
+
+    /* ── TABLE ─────────────────────────────────────────────────── */
+    .table-wrap {
+      background: #fff; border-radius: .75rem;
+      overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th {
+      background: var(--navy); color: #fff;
+      text-align: left; padding: .7rem 1rem;
+      font-size: .75rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .05em;
+    }
+    td { padding: .7rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: #F9FAFB; }
+
+    /* ── PEG BOARD ─────────────────────────────────────────────── */
+    .peg-board {
+      background: #FDF6E3;
+      border: 2px solid #C8A84B;
+      border-radius: 1rem;
+      padding: 1.75rem 1.25rem 1.25rem;
+      display: flex; justify-content: space-around; align-items: flex-end; gap: 1rem;
+    }
+    .peg-col { display: flex; flex-direction: column; align-items: center; gap: .3rem; flex: 1; }
+    .peg-title { font-weight: 700; font-size: .9rem; color: var(--navy); text-align: center; }
+    .peg-sub { font-size: .68rem; color: var(--muted); text-align: center; margin-bottom: .25rem; }
+    .token-stack { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .disc {
+      width: 52px; height: 13px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .42rem; font-weight: 800; color: rgba(255,255,255,.9);
+      letter-spacing: .03em;
+      box-shadow: 0 2px 4px rgba(0,0,0,.2);
+    }
+    .disc-gold  { background: #F59E0B; }
+    .disc-green { background: #10B981; }
+    .disc-gray  { background: #9CA3AF; }
+    .peg-rod {
+      width: 11px; background: #8B6914;
+      border-radius: 5px; margin: 3px auto 0;
+    }
+    .peg-base {
+      height: 7px; background: #8B6914;
+      width: 66px; border-radius: 4px; margin-top: 3px;
+    }
+    .peg-legend { text-align: center; font-size: .78rem; color: var(--muted); margin-top: .875rem; }
+
+    /* ── CHECKLIST ─────────────────────────────────────────────── */
+    .checklist { display: flex; flex-direction: column; gap: .6rem; }
+    .cl-item {
+      display: flex; align-items: flex-start; gap: .8rem;
+      padding: .8rem 1rem; background: #fff;
+      border-radius: .625rem; border: 1.5px solid var(--border);
+      cursor: pointer; transition: all .15s; user-select: none;
+    }
+    .cl-item:hover { border-color: var(--navy); }
+    .cl-item.checked { background: var(--green-light); border-color: var(--green); }
+    .cl-box {
+      width: 1.3rem; height: 1.3rem; min-width: 1.3rem;
+      border: 2px solid var(--border); border-radius: .35rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s; margin-top: .1rem;
+    }
+    .cl-item.checked .cl-box { background: var(--green); border-color: var(--green); }
+    .cl-check { display: none; color: #fff; font-size: .75rem; font-weight: 700; }
+    .cl-item.checked .cl-check { display: block; }
+    .cl-text { flex: 1; font-size: .9rem; }
+    .cl-item.checked .cl-text { text-decoration: line-through; color: var(--muted); }
+    .cl-hint { font-size: .77rem; color: var(--muted); display: block; margin-top: .1rem; }
+    .cl-item.checked .cl-hint { text-decoration: none; }
+
+    /* ── CALCULATOR ────────────────────────────────────────────── */
+    .form-group { display: flex; flex-direction: column; gap: .3rem; }
+    .form-group label { font-size: .85rem; font-weight: 500; }
+    .form-group input,
+    .form-group select {
+      padding: .6rem .8rem; border: 1.5px solid var(--border);
+      border-radius: .5rem; font-size: .95rem; color: var(--text);
+      background: #fff; transition: border-color .15s; width: 100%;
+    }
+    .form-group input:focus,
+    .form-group select:focus { outline: none; border-color: var(--navy); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+
+    .calc-result {
+      display: none; margin-top: 1rem;
+      background: linear-gradient(135deg, #1E3A5F 0%, #2d5a8e 100%);
+      color: #fff; border-radius: .75rem; padding: 1.4rem;
+    }
+    .calc-result.show { display: block; }
+    .result-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: .35rem 0; border-bottom: 1px solid rgba(255,255,255,.15);
+      font-size: .9rem;
+    }
+    .result-row:last-of-type { border-bottom: none; }
+    .result-row.total {
+      font-weight: 700; font-size: 1rem;
+      padding-top: .7rem; margin-top: .35rem;
+      border-top: 2px solid rgba(255,255,255,.4);
+      border-bottom: none;
+    }
+    .rv { font-weight: 600; color: var(--token); }
+    .calc-note {
+      margin-top: .875rem; padding: .7rem .875rem;
+      background: rgba(255,255,255,.12); border-radius: .5rem;
+      font-size: .83rem; color: rgba(255,255,255,.88);
+    }
+
+    /* ── QUICK REF ─────────────────────────────────────────────── */
+    .qr-wrap {
+      background: var(--navy); border-radius: 1rem; padding: 2rem;
+    }
+    .qr-wrap h2 { color: #fff; }
+    .qr-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1rem; margin-top: 1.25rem; }
+    @media (max-width: 600px) { .qr-grid { grid-template-columns: 1fr; } }
+    .qr-card { background: rgba(255,255,255,.1); border-radius: .75rem; padding: 1rem 1.1rem; }
+    .qr-card h4 { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--token); margin-bottom: .6rem; }
+    .qr-card ul { list-style: none; display: flex; flex-direction: column; gap: .35rem; }
+    .qr-card li { font-size: .85rem; color: rgba(255,255,255,.85); display: flex; align-items: flex-start; gap: .45rem; }
+    .qr-card li::before { content: '→'; color: var(--token); flex-shrink: 0; }
+
+    hr.div { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+    /* ── PRINT ─────────────────────────────────────────────────── */
+    @media print { nav { display: none; } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <ul>
+    <li class="back-link"><a href="../">&larr; All Docs</a></li>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#tokens">Tokens</a></li>
+    <li><a href="#reading">Reading</a></li>
+    <li><a href="#streaks">Streaks</a></li>
+    <li><a href="#board">Token Board</a></li>
+    <li><a href="#ritual">Weekly Ritual</a></li>
+    <li><a href="#calculator">Calculator</a></li>
+    <li><a href="#quickref">Quick Reference</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <h1>Screentime Token System</h1>
+  <p class="sub">Screen time isn't restricted — it's earned. Reading powers the whole system.</p>
+  <span class="tagline">Reading &rarr; Tokens &rarr; Screen Time</span>
+</div>
+
+<div class="container">
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <span class="pill">Overview</span>
+    <h2>The Big Idea</h2>
+    <p class="intro">Screens are not being banned. They are being turned into something Charlie earns and manages himself through a simple physical token system. The goal is balance, not punishment.</p>
+
+    <div class="grid-3">
+      <div class="card" style="border-top: 3px solid var(--green);">
+        <div style="font-size:1.6rem;margin-bottom:.4rem;">&#128218;</div>
+        <h3>Charlie Reads</h3>
+        <p style="font-size:.875rem;color:var(--muted);">Every 30 cumulative minutes of reading earns one physical token — immediately.</p>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--token);">
+        <div style="font-size:1.6rem;margin-bottom:.4rem;">&#129683;</div>
+        <h3>Tokens Stack</h3>
+        <p style="font-size:.875rem;color:var(--muted);">Earned tokens go on the Ready peg of the token board, visible and tangible.</p>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--navy);">
+        <div style="font-size:1.6rem;margin-bottom:.4rem;">&#127918;</div>
+        <h3>Tokens Spend</h3>
+        <p style="font-size:.875rem;color:var(--muted);">1 token = 30 minutes of personal screen time. Charlie moves the token; a parent starts the timer.</p>
+      </div>
+    </div>
+
+    <div class="rule" style="margin-top:1.5rem;">
+      <p>Reading helps Charlie relax, settle down, and sleep better. The system turns reading into the behavior that powers the things he loves.</p>
+    </div>
+
+    <div class="card" style="margin-top:1rem; background: var(--navy-light); border-color: var(--navy);">
+      <strong style="color:var(--navy);">Starting the system:</strong>
+      <span style="color:var(--navy);"> Charlie begins week one with <strong>10 tokens from day one</strong> — no prior reading required. The earning cycle kicks in from that point forward.</span>
+    </div>
+  </section>
+
+  <!-- TOKENS -->
+  <section id="tokens">
+    <span class="pill">Tokens</span>
+    <h2>How Tokens Work</h2>
+    <p class="intro">Tokens are 3D-printed physical coins. Each one is worth exactly 30 minutes of personal screen time. They make the abstract concept of "screen time budget" completely concrete.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="big" style="color:var(--token);">1</div>
+        <div class="big-label">token = 30 minutes of screen time</div>
+        <hr class="div">
+        <div class="big" style="color:var(--navy);">10</div>
+        <div class="big-label">tokens = 5 hours per week (base)</div>
+      </div>
+      <div class="card">
+        <h3>Personal screen time includes:</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:.35rem;margin-top:.6rem;font-size:.9rem;">
+          <li>&#127918; Video games</li>
+          <li>&#128250; Watching TV alone</li>
+          <li>&#128241; iPad or phone games</li>
+          <li>&#9654;&#65039; YouTube / shows he chooses</li>
+          <li>&#128187; Any individual screen activity</li>
+        </ul>
+        <div class="note" style="margin-top:.875rem;">
+          <p>&#127968; <strong>Family viewing is always free.</strong> Survivor, movie nights, and any show the family watches together never costs tokens.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:1.25rem;">
+      <h3 style="margin-bottom:.75rem;">How to spend a token</h3>
+      <ul class="steps">
+        <li>
+          <div class="step-n">1</div>
+          <div class="step-body">Charlie moves 1 token from <strong>Ready &rarr; Used</strong> on the peg board.</div>
+        </li>
+        <li>
+          <div class="step-n">2</div>
+          <div class="step-body">A parent starts a 30-minute timer. Parents moderate — no device-level time limits.</div>
+        </li>
+        <li>
+          <div class="step-n">3</div>
+          <div class="step-body">When the timer ends: screen time stops, or Charlie spends another token for another 30 minutes.</div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- READING -->
+  <section id="reading">
+    <span class="pill">Reading</span>
+    <h2>Earning Tokens Through Reading</h2>
+    <p class="intro">Reading does two jobs simultaneously: it earns bonus tokens this week in real time, and it determines how many base tokens Charlie starts with next Monday.</p>
+
+    <div class="grid-2">
+      <div class="card" style="border-top:3px solid var(--green);">
+        <span class="badge badge-green">During the week</span>
+        <h3 style="margin-top:.6rem;">Bonus Tokens (immediate)</h3>
+        <p style="font-size:.875rem;color:var(--muted);margin:.4rem 0 .75rem;">Every 30 cumulative minutes of reading = 1 bonus token added directly to the Ready peg.</p>
+        <div class="note">
+          <p>Reading time accumulates across the entire week. It does not need to happen in a single sitting.</p>
+        </div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--navy);">
+        <span class="badge badge-navy">Next Monday</span>
+        <h3 style="margin-top:.6rem;">Base Tokens</h3>
+        <p style="font-size:.875rem;color:var(--muted);margin:.4rem 0 .75rem;">Weekly reading determines how many base tokens the next week starts with.</p>
+        <div style="display:flex;gap:1rem;margin-top:.5rem;">
+          <div style="text-align:center;flex:1;padding:.6rem;background:var(--green-light);border-radius:.5rem;">
+            <div class="big" style="color:var(--green);font-size:2rem;">10</div>
+            <div style="font-size:.75rem;color:var(--green-dark);margin-top:.15rem;">2+ hours reading</div>
+          </div>
+          <div style="text-align:center;flex:1;padding:.6rem;background:var(--red-light);border-radius:.5rem;">
+            <div class="big" style="color:var(--red);font-size:2rem;">5</div>
+            <div style="font-size:.75rem;color:#B91C1C;margin-top:.15rem;">Under 2 hours</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:1.25rem;">
+      <h3 style="margin-bottom:.5rem;">What counts as reading?</h3>
+      <div class="card">
+        <div style="display:flex;flex-direction:column;gap:.45rem;font-size:.9375rem;">
+          <div>&#9989; Kindle Paperwhite Kids <span style="color:var(--muted);font-size:.85rem;">(primary tool — Kindle dashboard provides a helpful weekly check-in)</span></div>
+          <div>&#9989; Physical books</div>
+          <div style="color:var(--muted);">&#128338; Educational magazines and newspapers <span style="font-size:.85rem;">(planned future addition)</span></div>
+          <div style="color:var(--muted);">&#128338; Other approved educational media <span style="font-size:.85rem;">(planned future addition)</span></div>
+        </div>
+        <p style="margin-top:.875rem;font-size:.83rem;color:var(--muted);">The physical calendar and peg board are the family's official source of truth. The Kindle dashboard is a helpful secondary reference.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:1.25rem;">
+      <h3 style="margin-bottom:.5rem;">Token rollover</h3>
+      <div class="card">
+        <p style="font-size:.9375rem;">Unused <strong>Ready</strong> tokens at end of week carry over — but only up to <strong>2 tokens maximum</strong>. Extras are cleared at the Monday reset.</p>
+        <p style="margin-top:.45rem;font-size:.85rem;color:var(--muted);">This prevents large token stockpiles while still rewarding restraint.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:1.25rem;">
+      <h3 style="margin-bottom:.75rem;">Example week</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Source</th><th>Tokens</th><th>Screen Time</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Base tokens (read 2+ hrs last week)</td>
+              <td><span class="chip"><span class="chip-dot"></span>10</span></td>
+              <td>5 hrs</td>
+            </tr>
+            <tr>
+              <td>Reading bonus this week (read 2.5 hrs = 5 blocks)</td>
+              <td><span class="chip"><span class="chip-dot"></span>5</span></td>
+              <td>2.5 hrs</td>
+            </tr>
+            <tr>
+              <td>Rollover from last week</td>
+              <td><span class="chip"><span class="chip-dot"></span>2</span></td>
+              <td>1 hr</td>
+            </tr>
+            <tr style="background:var(--token-light);">
+              <td><strong>Total available this week</strong></td>
+              <td><span class="chip"><span class="chip-dot"></span>17</span></td>
+              <td><strong>8.5 hrs</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- STREAKS -->
+  <section id="streaks">
+    <span class="pill">Streaks</span>
+    <h2>Streak Bonuses</h2>
+    <p class="intro">Consistency earns extra tokens on top of everything else. All bonuses stack — the more Charlie reads, the more he gets.</p>
+
+    <div class="grid-3">
+      <div class="card">
+        <div style="font-size:1.4rem;margin-bottom:.4rem;">&#128197;</div>
+        <span class="badge badge-navy">Daily Habit</span>
+        <h3 style="margin-top:.55rem;">30 Min / Day</h3>
+        <p style="font-size:.85rem;color:var(--muted);margin-top:.3rem;">Mark the calendar every day Charlie reads at least 30 minutes. Builds toward weekly and monthly streak bonuses.</p>
+      </div>
+      <div class="card" style="border:2px solid var(--token);">
+        <div style="font-size:1.4rem;margin-bottom:.4rem;">&#128293;</div>
+        <span class="badge badge-token">Weekly Streak</span>
+        <h3 style="margin-top:.55rem;">Every Day for 7 Days</h3>
+        <p style="font-size:.85rem;color:var(--muted);margin:.3rem 0 .75rem;">Read at least 30 minutes every single day of the week.</p>
+        <div style="padding:.55rem;background:var(--token-light);border-radius:.5rem;text-align:center;">
+          <strong style="color:var(--token-dark);">+1 token for next week</strong>
+        </div>
+      </div>
+      <div class="card" style="border:2px solid var(--green);">
+        <div style="font-size:1.4rem;margin-bottom:.4rem;">&#11088;</div>
+        <span class="badge badge-green">Monthly Streak</span>
+        <h3 style="margin-top:.55rem;">Every Day of a Calendar Month</h3>
+        <p style="font-size:.85rem;color:var(--muted);margin:.3rem 0 .75rem;">Read every single day of a full calendar month.</p>
+        <div style="padding:.55rem;background:var(--green-light);border-radius:.5rem;text-align:center;">
+          <strong style="color:var(--green-dark);">+2 tokens/week the entire following month</strong>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:1.5rem;">
+      <h3 style="margin-bottom:.75rem;">How bonuses stack (starting tokens only)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Scenario</th><th>Base</th><th>Weekly</th><th>Monthly</th><th>Starting Total</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Read less than 2 hours, no streaks</td>
+              <td>5</td><td>—</td><td>—</td>
+              <td><strong>5</strong> <span style="color:var(--muted);font-size:.82rem;">(2.5 hrs)</span></td>
+            </tr>
+            <tr>
+              <td>Read 2+ hours, no streaks</td>
+              <td>10</td><td>—</td><td>—</td>
+              <td><strong>10</strong> <span style="color:var(--muted);font-size:.82rem;">(5 hrs)</span></td>
+            </tr>
+            <tr>
+              <td>Read 2+ hours + weekly streak</td>
+              <td>10</td><td>+1</td><td>—</td>
+              <td><strong>11</strong> <span style="color:var(--muted);font-size:.82rem;">(5.5 hrs)</span></td>
+            </tr>
+            <tr>
+              <td>Read 2+ hours + monthly bonus active</td>
+              <td>10</td><td>—</td><td>+2</td>
+              <td><strong>12</strong> <span style="color:var(--muted);font-size:.82rem;">(6 hrs)</span></td>
+            </tr>
+            <tr style="background:var(--token-light);">
+              <td><strong>Maximum (all bonuses)</strong></td>
+              <td>10</td><td>+1</td><td>+2</td>
+              <td><strong>13</strong> <span style="color:var(--token-dark);font-size:.82rem;">(6.5 hrs)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:.8rem;color:var(--muted);margin-top:.5rem;">Reading bonus tokens earned <em>during</em> the week add on top of these starting amounts.</p>
+    </div>
+
+    <div class="rule" style="margin-top:1.25rem;">
+      <p>Monthly bonuses last the entire following calendar month. If Charlie reads every day in December, he earns +2 tokens/week for all of January. If he doesn't repeat the streak in January, February returns to normal.</p>
+    </div>
+  </section>
+
+  <!-- TOKEN BOARD -->
+  <section id="board">
+    <span class="pill">Physical Setup</span>
+    <h2>The Token Board</h2>
+    <p class="intro">Three pegs. That's the whole system. Tokens move between pegs and show exactly where things stand at any moment.</p>
+
+    <div class="card" style="padding:1.5rem;">
+      <div class="peg-board">
+        <div class="peg-col">
+          <div class="peg-title" style="color:var(--green-dark);">Ready</div>
+          <div class="peg-sub">use now</div>
+          <div class="token-stack">
+            <div class="disc disc-gold">30 MIN</div>
+            <div class="disc disc-gold">30 MIN</div>
+            <div class="disc disc-gold">30 MIN</div>
+            <div class="disc disc-gold">30 MIN</div>
+            <div class="disc disc-gold">30 MIN</div>
+            <div class="disc disc-green">30 MIN</div>
+            <div class="disc disc-green">30 MIN</div>
+          </div>
+          <div class="peg-rod" style="height:90px;"></div>
+          <div class="peg-base"></div>
+        </div>
+        <div class="peg-col">
+          <div class="peg-title" style="color:var(--muted);">Used</div>
+          <div class="peg-sub">already spent</div>
+          <div class="token-stack">
+            <div class="disc disc-gray">30 MIN</div>
+            <div class="disc disc-gray">30 MIN</div>
+            <div class="disc disc-gray">30 MIN</div>
+          </div>
+          <div class="peg-rod" style="height:90px;"></div>
+          <div class="peg-base"></div>
+        </div>
+        <div class="peg-col">
+          <div class="peg-title" style="color:var(--navy);">Next Week</div>
+          <div class="peg-sub">starts Monday</div>
+          <div class="token-stack">
+            <div class="disc disc-gold">30 MIN</div>
+          </div>
+          <div class="peg-rod" style="height:90px;"></div>
+          <div class="peg-base"></div>
+        </div>
+      </div>
+      <p class="peg-legend">Gold = base &amp; streak tokens &nbsp;&middot;&nbsp; Green = reading bonus earned this week &nbsp;&middot;&nbsp; Gray = spent</p>
+    </div>
+
+    <div class="grid-3" style="margin-top:1rem;">
+      <div class="card" style="border-left:4px solid var(--green);">
+        <span class="badge badge-green">Ready</span>
+        <p style="font-size:.875rem;margin-top:.5rem;">Charlie's spendable balance. Tokens arrive here at Monday reset and whenever he earns a reading bonus mid-week.</p>
+      </div>
+      <div class="card" style="border-left:4px solid #9CA3AF;">
+        <span class="badge" style="background:#F3F4F6;color:#6B7280;">Used</span>
+        <p style="font-size:.875rem;margin-top:.5rem;">Tokens Charlie has spent. Cleared back to storage at the Monday reset.</p>
+      </div>
+      <div class="card" style="border-left:4px solid var(--navy);">
+        <span class="badge badge-navy">Next Week</span>
+        <p style="font-size:.875rem;margin-top:.5rem;">Streak bonus tokens earned mid-week but not yet spendable. Real and visible — moved to Ready when the new week begins.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:1.5rem;">
+      <h3 style="margin-bottom:.75rem;">Physical items to make</h3>
+      <ul class="steps">
+        <li>
+          <div class="step-n">1</div>
+          <div class="step-body">
+            <strong>Token Peg Board</strong> — 3D-printed or wooden board with three labeled pegs (Ready / Used / Next Week). Include a reminder: <em>"1 token = 30 minutes."</em>
+          </div>
+        </li>
+        <li>
+          <div class="step-n">2</div>
+          <div class="step-body">
+            <strong>Tokens</strong> — Round coins (~35–40 mm diameter, 3–4 mm thick) with a center hole for the peg. <em>"30 MIN"</em> on one side, <em>"READ &rarr; PLAY"</em> on the other. Print 20–35 total. Optional: different filament color for bonus tokens.
+          </div>
+        </li>
+        <li>
+          <div class="step-n">3</div>
+          <div class="step-body">
+            <strong>Reading Calendar</strong> — Monthly or weekly format. Track: (a) did he read 30+ minutes today? and (b) how many extra 30-min blocks? A laminated sheet with a dry-erase marker is easy to reset weekly.
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- WEEKLY RITUAL -->
+  <section id="ritual">
+    <span class="pill">Weekly Ritual</span>
+    <h2>The Weekly Routine</h2>
+    <p class="intro">Two rhythms to maintain: what happens every day when Charlie reads or plays, and the Sunday night / Monday morning reset.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>When Charlie reads</h3>
+        <ul class="steps" style="margin-top:.75rem;">
+          <li>
+            <div class="step-n" style="background:var(--green);">1</div>
+            <div class="step-body">Mark the reading calendar for today.</div>
+          </li>
+          <li>
+            <div class="step-n" style="background:var(--green);">2</div>
+            <div class="step-body">Each time his cumulative reading hits a new 30-min milestone, add 1 token to <strong>Ready</strong>.</div>
+          </li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>When Charlie wants screen time</h3>
+        <ul class="steps" style="margin-top:.75rem;">
+          <li>
+            <div class="step-n">1</div>
+            <div class="step-body">Charlie moves 1 token from <strong>Ready &rarr; Used</strong>.</div>
+          </li>
+          <li>
+            <div class="step-n">2</div>
+            <div class="step-body">A parent starts a 30-minute timer.</div>
+          </li>
+          <li>
+            <div class="step-n">3</div>
+            <div class="step-body">When time's up: stop, or spend another token for another block.</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem;">
+      <h3 style="margin-bottom:.35rem;">Sunday Night / Monday Reset Checklist</h3>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:1rem;">Sit down with Charlie and run through this together. Click each step as you complete it.</p>
+
+      <div class="checklist" id="checklist">
+        <div class="cl-item" onclick="toggleCL(this)">
+          <div class="cl-box"><span class="cl-check">&#10003;</span></div>
+          <div class="cl-text">
+            Check total reading time on the Kindle dashboard and calendar.
+            <span class="cl-hint">2+ hours &rarr; 10 base tokens &nbsp;&bull;&nbsp; Under 2 hours &rarr; 5 base tokens</span>
+          </div>
+        </div>
+        <div class="cl-item" onclick="toggleCL(this)">
+          <div class="cl-box"><span class="cl-check">&#10003;</span></div>
+          <div class="cl-text">
+            Check the daily streak. Did he read every day this week?
+            <span class="cl-hint">Yes &rarr; +1 token goes to Ready for the new week</span>
+          </div>
+        </div>
+        <div class="cl-item" onclick="toggleCL(this)">
+          <div class="cl-box"><span class="cl-check">&#10003;</span></div>
+          <div class="cl-text">
+            Check if a monthly streak bonus is currently active.
+            <span class="cl-hint">Yes &rarr; +2 bonus tokens for this upcoming week</span>
+          </div>
+        </div>
+        <div class="cl-item" onclick="toggleCL(this)">
+          <div class="cl-box"><span class="cl-check">&#10003;</span></div>
+          <div class="cl-text">
+            Check if a new monthly streak was just completed (end of calendar month).
+            <span class="cl-hint">Yes &rarr; monthly bonus activates for every week of next month</span>
+          </div>
+        </div>
+        <div class="cl-item" onclick="toggleCL(this)">
+          <div class="cl-box"><span class="cl-check">&#10003;</span></div>
+          <div class="cl-text">
+            Count remaining tokens on the Ready peg.
+            <span class="cl-hint">Keep up to 2 tokens as rollover. Return the rest to storage.</span>
+          </div>
+        </div>
+        <div class="cl-item" onclick="toggleCL(this)">
+          <div class="cl-box"><span class="cl-check">&#10003;</span></div>
+          <div class="cl-text">
+            Move any tokens from the Next Week peg over to Ready.
+            <span class="cl-hint">These are streak bonuses earned during the week that are now available.</span>
+          </div>
+        </div>
+        <div class="cl-item" onclick="toggleCL(this)">
+          <div class="cl-box"><span class="cl-check">&#10003;</span></div>
+          <div class="cl-text">
+            Load base tokens onto the Ready peg (5 or 10 depending on reading time).
+          </div>
+        </div>
+        <div class="cl-item" onclick="toggleCL(this)">
+          <div class="cl-box"><span class="cl-check">&#10003;</span></div>
+          <div class="cl-text">
+            Clear the Used peg. Return all spent tokens to storage.
+          </div>
+        </div>
+        <div class="cl-item" onclick="toggleCL(this)">
+          <div class="cl-box"><span class="cl-check">&#10003;</span></div>
+          <div class="cl-text">
+            Reset the reading calendar for the new week.
+          </div>
+        </div>
+      </div>
+      <button onclick="resetCL()" style="margin-top:.7rem;padding:.5rem 1rem;background:#F3F4F6;border:1px solid var(--border);border-radius:.5rem;font-size:.83rem;cursor:pointer;color:var(--text);">Reset checklist</button>
+    </div>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section id="calculator">
+    <span class="pill">Calculator</span>
+    <h2>Monday Reset Calculator</h2>
+    <p class="intro">Plug in the week's numbers to get the exact starting token count for Monday.</p>
+
+    <div class="card">
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="mins">Total reading time last week (minutes)</label>
+            <input type="number" id="mins" min="0" placeholder="e.g. 130" oninput="calc()">
+          </div>
+          <div class="form-group">
+            <label for="rollover">Unused Ready tokens to roll over (0–2)</label>
+            <input type="number" id="rollover" min="0" max="2" placeholder="0, 1, or 2" oninput="calc()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="wstreak">Read every day last week?</label>
+            <select id="wstreak" onchange="calc()">
+              <option value="0">No — missed at least one day</option>
+              <option value="1">Yes — read every single day</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mbonus">Monthly streak bonus currently active?</label>
+            <select id="mbonus" onchange="calc()">
+              <option value="0">No</option>
+              <option value="2">Yes — earned last calendar month</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-result" id="result">
+        <div class="result-row">
+          <span>Base tokens</span>
+          <span class="rv" id="r-base">—</span>
+        </div>
+        <div class="result-row">
+          <span>Weekly streak bonus</span>
+          <span class="rv" id="r-weekly">—</span>
+        </div>
+        <div class="result-row">
+          <span>Monthly bonus</span>
+          <span class="rv" id="r-monthly">—</span>
+        </div>
+        <div class="result-row">
+          <span>Rollover tokens</span>
+          <span class="rv" id="r-rollover">—</span>
+        </div>
+        <div class="result-row total">
+          <span>Monday starting tokens</span>
+          <span class="rv" id="r-total">—</span>
+        </div>
+        <div class="calc-note" id="r-note"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK REFERENCE -->
+  <section id="quickref" style="padding-bottom:3.5rem;">
+    <div class="qr-wrap">
+      <span class="pill" style="background:rgba(255,255,255,.15);color:#fff;">Quick Reference</span>
+      <h2 style="margin-top:.4rem;">The Rules at a Glance</h2>
+      <div class="qr-grid">
+        <div class="qr-card">
+          <h4>Tokens</h4>
+          <ul>
+            <li>1 token = 30 min of personal screen time</li>
+            <li>Charlie moves the token; parent starts the timer</li>
+            <li>Family viewing is always free</li>
+            <li>Up to 2 unused tokens roll over each week</li>
+          </ul>
+        </div>
+        <div class="qr-card">
+          <h4>Reading &rarr; Tokens</h4>
+          <ul>
+            <li>Every 30 cumulative min read = 1 bonus token now</li>
+            <li>Reading time accumulates all week</li>
+            <li>2+ hrs/week = 10 base tokens next Monday</li>
+            <li>Under 2 hrs/week = 5 base tokens next Monday</li>
+          </ul>
+        </div>
+        <div class="qr-card">
+          <h4>Streak Bonuses</h4>
+          <ul>
+            <li>Read every day = +1 token next week</li>
+            <li>Read every day of a calendar month = +2/week all of next month</li>
+            <li>All bonuses stack</li>
+            <li>Maximum starting tokens: 13 (6.5 hrs)</li>
+          </ul>
+        </div>
+        <div class="qr-card">
+          <h4>First Week &amp; Misc</h4>
+          <ul>
+            <li>Starts with 10 tokens from day one</li>
+            <li>Kindle dashboard = helpful reference, not official record</li>
+            <li>Physical calendar + peg board = source of truth</li>
+            <li>Lost tokens? Print replacements anytime</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /container -->
+
+<script>
+  function toggleCL(el) { el.classList.toggle('checked'); }
+  function resetCL() {
+    document.querySelectorAll('.cl-item').forEach(i => i.classList.remove('checked'));
+  }
+
+  function calc() {
+    const mins     = Math.max(0, parseInt(document.getElementById('mins').value)     || 0);
+    const rollRaw  = Math.max(0, parseInt(document.getElementById('rollover').value) || 0);
+    const rollover = Math.min(2, rollRaw);
+    const weekly   = parseInt(document.getElementById('wstreak').value)  || 0;
+    const monthly  = parseInt(document.getElementById('mbonus').value)   || 0;
+
+    const base  = mins >= 120 ? 10 : 5;
+    const total = base + weekly + monthly + rollover;
+    const hrs   = (total * 0.5).toFixed(1).replace(/\.0$/, '');
+
+    document.getElementById('r-base').textContent    = base + ' tokens';
+    document.getElementById('r-weekly').textContent  = weekly  ? '+' + weekly  + ' token'  : '—';
+    document.getElementById('r-monthly').textContent = monthly ? '+' + monthly + ' tokens' : '—';
+    document.getElementById('r-rollover').textContent = rollover ? '+' + rollover + ' token' + (rollover > 1 ? 's' : '') : '—';
+    document.getElementById('r-total').textContent   = total + ' tokens = ' + hrs + ' hrs of screen time';
+
+    const pct = Math.round(mins / 120 * 100);
+    let note;
+    if (mins === 0) {
+      note = 'Enter reading minutes above to see the breakdown.';
+    } else if (mins < 120) {
+      note = '⚠ Reading was under 2 hours (' + mins + ' min, ' + pct + '% of goal). Base tokens reduced to 5. Reading goal for this week: reach 120 minutes.';
+    } else {
+      note = '✓ Reading goal met — ' + mins + ' minutes (' + (mins/60).toFixed(1) + ' hrs). Full 10 base tokens earned.';
+    }
+    document.getElementById('r-note').textContent = note;
+    document.getElementById('result').classList.add('show');
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Docs</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:       #1E3A5F;
+      --navy-light: #EFF6FF;
+      --token:      #F59E0B;
+      --bg:         #F7F7F4;
+      --card:       #FFFFFF;
+      --text:       #1F2937;
+      --muted:      #6B7280;
+      --border:     #E5E7EB;
+      --shadow:     0 1px 3px rgba(0,0,0,.10), 0 1px 2px rgba(0,0,0,.06);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ────────────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, #1E3A5F 0%, #2d5a8e 100%);
+      color: white;
+      padding: 3rem 1.5rem 2.5rem;
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: .35rem;
+    }
+
+    header p {
+      font-size: .975rem;
+      opacity: .78;
+    }
+
+    /* ── MAIN ──────────────────────────────────────────────────── */
+    main {
+      max-width: 760px;
+      margin: 2.5rem auto;
+      padding: 0 1.25rem;
+    }
+
+    .section-label {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      color: var(--muted);
+      margin-bottom: .875rem;
+    }
+
+    /* ── DOC TABLE ─────────────────────────────────────────────── */
+    .doc-table {
+      background: var(--card);
+      border-radius: .875rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .doc-table-header {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      padding: .6rem 1.25rem;
+      background: var(--navy);
+      gap: 1rem;
+    }
+
+    .doc-table-header span {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: rgba(255,255,255,.65);
+    }
+
+    .doc-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      text-decoration: none;
+      color: inherit;
+      transition: background .12s;
+    }
+
+    .doc-row:last-child {
+      border-bottom: none;
+    }
+
+    .doc-row:hover {
+      background: var(--navy-light);
+    }
+
+    .doc-name {
+      font-weight: 600;
+      color: var(--navy);
+      font-size: .9375rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .doc-name .arrow {
+      font-size: .75rem;
+      color: var(--muted);
+      opacity: 0;
+      transition: opacity .12s, transform .12s;
+      transform: translateX(-4px);
+    }
+
+    .doc-row:hover .arrow {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .doc-desc {
+      font-size: .875rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 520px) {
+      .doc-table-header,
+      .doc-row {
+        grid-template-columns: 1fr;
+        gap: .2rem;
+      }
+      .doc-table-header span:last-child { display: none; }
+    }
+
+    /* ── FOOTER ────────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>Project Docs</h1>
+    <p>Reference documents and guides for family projects.</p>
+  </div>
+</header>
+
+<main>
+  <div class="section-label">All Documents</div>
+  <div class="doc-table">
+    <div class="doc-table-header">
+      <span>Project</span>
+      <span>Description</span>
+    </div>
+    <a class="doc-row" href="screentime-token-system/">
+      <div class="doc-name">
+        Screentime Token System
+        <span class="arrow">&#8599;</span>
+      </div>
+      <div class="doc-desc">A reading-based token economy for managing kids' personal screen time with a physical peg board and 3D-printed tokens.</div>
+    </a>
+  </div>
+</main>
+
+<footer>
+  Project Docs
+</footer>
+
+</body>
+</html>
