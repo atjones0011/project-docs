@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NCAA NET Rankings Tracker</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --navy:#1E3A5F; --bg:#F7F7F4; --card:#FFFFFF; --text:#1F2937; --muted:#6B7280; --border:#E5E7EB;
+            --shadow:0 1px 3px rgba(0,0,0,.10), 0 1px 2px rgba(0,0,0,.06); }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; font-size:15px; }
+    header { background:linear-gradient(135deg,#1E3A5F 0%,#2d5a8e 100%); color:#fff; padding:3rem 1.5rem 2.5rem; }
+    .inner, main { max-width:760px; margin:0 auto; }
+    header h1 { font-size:1.75rem; font-weight:800; margin-bottom:.35rem; }
+    header p { opacity:.78; }
+    header a { color:#fff; }
+    main { margin-top:2rem; padding:0 1.25rem 3rem; }
+    section { background:var(--card); border:1px solid var(--border); border-radius:.875rem; box-shadow:var(--shadow); padding:1.25rem 1.5rem; margin-bottom:1.25rem; }
+    h2 { font-size:1.05rem; color:var(--navy); margin-bottom:.5rem; }
+    ul { padding-left:1.25rem; } li { margin:.25rem 0; }
+    a { color:#2563eb; } code { background:#F3F4F6; padding:.1rem .35rem; border-radius:.25rem; font-size:.9em; }
+  </style>
+</head>
+<body>
+<header><div class="inner">
+  <h1>NCAA NET Rankings Tracker</h1>
+  <p>Daily snapshots of the men's and women's basketball NET, charted over time.
+     <a href="https://atjones0011.github.io/ncaa-net-tracker/">Open the live site &#8599;</a></p>
+</div></header>
+<main>
+  <section>
+    <h2>Why it exists</h2>
+    <p>The NCAA publishes only the current NET, so ranking history exists only if someone captures it every day. This project does that and shows how each team's rank moves.</p>
+  </section>
+  <section>
+    <h2>How it works</h2>
+    <ul>
+      <li>A GitHub Actions cron (11:17 and 15:47 UTC) pulls rankings from <a href="https://github.com/henrygd/ncaa-api">ncaa-api</a> and commits <code>data/&lt;sport&gt;/&lt;date&gt;.csv</code>.</li>
+      <li>Snapshots are dated by the NCAA's own "Through Games" stamp, so repeat runs are no-ops.</li>
+      <li>A build step merges them into <code>docs/data/&lt;sport&gt;.json</code>, and GitHub Pages serves a static Chart.js site from <code>/docs</code>.</li>
+      <li>Collection started 2026-12-12. Dec 7&ndash;11 were backfilled from Wayback Machine captures.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>What's on the site</h2>
+    <ul>
+      <li><a href="https://atjones0011.github.io/ncaa-net-tracker/">Rank chart</a>: pick any teams, men's or women's.</li>
+      <li><a href="https://atjones0011.github.io/ncaa-net-tracker/reports.html">Reports</a>: risers and fallers (1/7/30 day), conference strength, bubble watch (NET 30&ndash;60), men vs women by school, and Quad record by snapshot.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Data notes</h2>
+    <ul>
+      <li>Quad 1&ndash;4, Road/Neutral/Home and previous rank are collected from 2026-12-12 onward; earlier snapshots have rank, record and conference only.</li>
+      <li>Source: <a href="https://github.com/atjones0011/ncaa-net-tracker">github.com/atjones0011/ncaa-net-tracker</a></li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
