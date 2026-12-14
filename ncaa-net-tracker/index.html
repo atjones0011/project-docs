@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NCAA NET Rankings Tracker</title>
+  <title>NET Pulse</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root { --navy:#1E3A5F; --bg:#F7F7F4; --card:#FFFFFF; --text:#1F2937; --muted:#6B7280; --border:#E5E7EB;
@@ -23,35 +23,47 @@
 </head>
 <body>
 <header><div class="inner">
-  <h1>NCAA NET Rankings Tracker</h1>
-  <p>Daily snapshots of the men's and women's basketball NET, charted over time.
+  <h1>NET Pulse</h1>
+  <p>College basketball résumé tracker: daily NCAA NET snapshots, team résumés, and strength of schedule for men's and women's basketball.
      <a href="https://atjones0011.github.io/ncaa-net-tracker/">Open the live site &#8599;</a></p>
 </div></header>
 <main>
   <section>
     <h2>Why it exists</h2>
-    <p>The NCAA publishes only the current NET, so ranking history exists only if someone captures it every day. This project does that and shows how each team's rank moves.</p>
-  </section>
-  <section>
-    <h2>How it works</h2>
-    <ul>
-      <li>A GitHub Actions cron (11:17 and 15:47 UTC) pulls rankings from <a href="https://github.com/henrygd/ncaa-api">ncaa-api</a> and commits <code>data/&lt;sport&gt;/&lt;date&gt;.csv</code>.</li>
-      <li>Snapshots are dated by the NCAA's own "Through Games" stamp, so repeat runs are no-ops.</li>
-      <li>A build step merges them into <code>docs/data/&lt;sport&gt;.json</code>, and GitHub Pages serves a static Chart.js site from <code>/docs</code>.</li>
-      <li>Collection started 2026-12-12. Dec 7&ndash;11 were backfilled from Wayback Machine captures.</li>
-    </ul>
+    <p>The NCAA publishes only the current NET, so ranking history exists only if someone captures it every day. NET Pulse does that, and adds the game-level context (who a team beat, where, and how good those opponents are) that makes a résumé readable.</p>
   </section>
   <section>
     <h2>What's on the site</h2>
     <ul>
-      <li><a href="https://atjones0011.github.io/ncaa-net-tracker/">Rank chart</a>: pick any teams, men's or women's.</li>
-      <li><a href="https://atjones0011.github.io/ncaa-net-tracker/reports.html">Reports</a>: risers and fallers (1/7/30 day), conference strength, bubble watch (NET 30&ndash;60), men vs women by school, and Quad record by snapshot.</li>
+      <li><a href="https://atjones0011.github.io/ncaa-net-tracker/">Dashboard</a>: compare teams' NET history in school colors, risers and fallers, and an auto-written "Today at a Glance".</li>
+      <li><a href="https://atjones0011.github.io/ncaa-net-tracker/rankings.html">Rankings</a>: every team, sortable, with record, change, Quad records, home/road/neutral splits and strength of schedule.</li>
+      <li><a href="https://atjones0011.github.io/ncaa-net-tracker/teams.html">Teams</a> and a résumé page for each: best win, worst loss, notable wins and losses, Quad results, schedule, and Opponent Watch (upcoming games near a Quad cut line).</li>
+      <li><a href="https://atjones0011.github.io/ncaa-net-tracker/reports.html">Reports</a>: risers and fallers (1/7/30 day), conference strength, bubble watch (NET 30&ndash;60), men vs women by school, and Quad trends.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>How it works</h2>
+    <ul>
+      <li>A GitHub Actions cron (11:17 and 15:47 UTC) pulls rankings from <a href="https://github.com/henrygd/ncaa-api">ncaa-api</a> and commits <code>data/&lt;sport&gt;/&lt;date&gt;.csv</code>. Snapshots are dated by the NCAA's own "Through Games" stamp, so repeat runs are no-ops.</li>
+      <li>The same run collects a game ledger (schedule, results, venues) into <code>data/games/&lt;sport&gt;/games.csv</code>. Neutral sites are inferred from venues, Quads are classified from current NET, and an acceptance check compares the result with the NET page's own columns (Quads match for about 98&ndash;100% of teams).</li>
+      <li>A build step writes static JSON, and GitHub Pages serves plain HTML pages from <code>/docs</code> with no framework.</li>
+      <li>Collection started 2026-12-12. Dec 7&ndash;11 were backfilled from Wayback Machine captures.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Definitions</h2>
+    <ul>
+      <li><b>Strength of schedule</b> is the average NET rank of all opponents played; lower is tougher.</li>
+      <li>Opponents outside Division I show as "non-D1", count as Quad 4, and carry rank = lowest NET + 1 in SOS.</li>
+      <li>Quad cut lines are per sport; the women's were fitted to the NET page's own Quad columns.</li>
+      <li>Team tiles are generated monograms in each school's primary color, not logos. Teams with near-identical colors get different line styles on a shared chart.</li>
     </ul>
   </section>
   <section>
     <h2>Data notes</h2>
     <ul>
-      <li>Quad 1&ndash;4, Road/Neutral/Home and previous rank are collected from 2026-12-12 onward; earlier snapshots have rank, record and conference only.</li>
+      <li>Quad, venue and previous-rank columns are collected from 2026-12-12 onward; earlier snapshots have rank, record and conference only.</li>
+      <li>Neutral-site detection is inferred and is the least exact piece (about 86&ndash;92% of teams match NET exactly); a few games NET treats differently can't be explained from the feed.</li>
       <li>Source: <a href="https://github.com/atjones0011/ncaa-net-tracker">github.com/atjones0011/ncaa-net-tracker</a></li>
     </ul>
   </section>
